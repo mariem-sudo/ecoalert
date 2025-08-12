@@ -1,0 +1,54 @@
+{% extends "alerts/base.html" %}
+
+{% block title %}Carte interactive - EcoAlert{% endblock %}
+
+{% block content %}
+<h2>🗺️ Carte Interactive des Signalements</h2>
+
+<!-- Filtres -->
+<form method="get" class="row g-3 mb-4">
+  <div class="col-md-3">
+    <label for="statut">Statut</label>
+    <select id="statut" name="statut" class="form-select">
+      <option value="">Tous statuts</option>
+      <option value="nouveau">Nouveau</option>
+      <option value="en_cours">En cours</option>
+      <option value="résolu">Résolu</option>
+    </select>
+  </div>
+  <div class="col-md-3">
+    <label for="type">Type</label>
+    <select id="type" name="type" class="form-select">
+      <option value="">Tous types</option>
+      <option value="plastique">Plastique</option>
+      <option value="verre">Verre</option>
+      <option value="papier">Papier</option>
+      <!-- Ajoute les autres types ici -->
+    </select>
+  </div>
+  <div class="col-md-3">
+    <label for="date">Date</label>
+    <input type="date" id="date" name="date" class="form-control">
+  </div>
+  <div class="col-md-3 d-flex align-items-end">
+    <button class="btn btn-primary me-2" type="submit">🔍 Rechercher</button>
+    <a href="{% url 'map' %}" class="btn btn-secondary">↻ Réinitialiser</a>
+  </div>
+</form>
+
+<!-- Carte -->
+<div id="map" style="height: 500px;"></div>
+
+<!-- Leaflet.js CDN -->
+<link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css" />
+<script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+<script>
+  const map = L.map('map').setView([36.8, 10.2], 9); // Coordonnées initiales (Tunis)
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      attribution: '&copy; OpenStreetMap'
+  }).addTo(map);
+
+  // Exemple de marqueurs (à remplacer dynamiquement avec les alertes)
+  L.marker([36.8065, 10.1815]).addTo(map).bindPopup("Signalement plastique");
+</script>
+{% endblock %}

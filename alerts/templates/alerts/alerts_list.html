@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Mes Signalements</title>
+</head>
+<body>
+    <h2>Liste de mes signalements</h2>
+    <ul>
+        {% for alerte in alertes %}
+        <li>
+            <strong>{{ alerte.titre }}</strong> - {{ alerte.categorie }}<br>
+            {{ alerte.description }}<br>
+            📍 Position : {{ alerte.latitude }}, {{ alerte.longitude }}
+        </li>
+        {% empty %}
+        <li>Aucun signalement.</li>
+        {% endfor %}
+    </ul>
+    <a href="{% url 'dashboard' %}">Retour</a>
+</body>
+</html>

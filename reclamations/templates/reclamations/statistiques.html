@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <title>Statistiques</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+  <style>
+    body { font-family: Arial, sans-serif; }
+    .sidebar {
+      background-color: #4caf50;
+      min-height: 100vh;
+      color: white;
+    }
+    .sidebar .nav-link { color: white; }
+    .sidebar .nav-link:hover { background-color: #43a047; }
+  </style>
+</head>
+<body>
+<div class="d-flex">
+  <!-- Sidebar -->
+  <div class="sidebar p-3" style="width: 220px;">
+    <h4>🌍 GreenMap</h4>
+    <hr class="border-light">
+    <nav class="nav flex-column">
+      <a class="nav-link" href="{% url 'liste_reclamations' %}">📊 Dashboard</a>
+      <a class="nav-link" href="#">🗺️ Carte interactive</a>
+      <a class="nav-link" href="{% url 'statistiques' %}">📈 Statistiques</a>
+      <hr>
+      <a class="nav-link" href="#">⚙️ Interface Admin</a>
+    </nav>
+  </div>
+
+  <!-- Main Content -->
+  <div class="container-fluid p-4">
+    <h2>📊 Statistiques des Réclamations</h2>
+    <ul class="list-group mt-4">
+      <li class="list-group-item">Total : {{ total }}</li>
+      <li class="list-group-item text-success">✅ Acceptées : {{ accepte }}</li>
+      <li class="list-group-item text-danger">❌ Refusées : {{ refuse }}</li>
+      <li class="list-group-item text-warning">⏳ En attente : {{ attente }}</li>
+    </ul>
+    <a href="{% url 'liste_reclamations' %}" class="btn btn-outline-secondary mt-4">⬅ Retour</a>
+  </div>
+</div>
+</body>
+</html>

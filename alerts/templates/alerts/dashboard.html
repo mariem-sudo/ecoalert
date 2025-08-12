@@ -1,0 +1,131 @@
+{% extends 'alerts/base.html' %}
+
+{% load static %}
+
+{% block title %}Tableau de bord{% endblock %}
+
+{% block content %}
+<div class="user-type-banner alert 
+    {% if user_type == 'Agent' %}alert-success{% else %}alert-info{% endif %}">
+    Vous êtes connecté en tant que <strong>{{ user_type }}</strong>
+</div>
+
+<div class="container-fluid">
+    <h2 class="mb-4">Bienvenue sur le tableau de bord</h2>
+
+    <!-- Graphiques -->
+    <div class="row">
+        <div class="col-md-4">
+            <canvas id="radarChart"></canvas>
+        </div>
+        <div class="col-md-4">
+            <canvas id="lineChart"></canvas>
+        </div>
+        <div class="col-md-4">
+            <canvas id="donutChart"></canvas>
+        </div>
+    </div>
+
+    <!-- Cartes de signalements -->
+    <div class="row mt-5">
+        <div class="col-md-4">
+            <div class="card border-warning">
+                <div class="card-header bg-warning text-white">🕒 Dernières en attente</div>
+                <div class="card-body">
+                    {% if recent_signals %}
+                        <ul>
+                        {% for signal in recent_signals %}
+                            {% if signal.statut == 'en_attente' %}
+                            <li>{{ signal.titre }} - {{ signal.date_signalement|date:"d/m/Y" }}</li>
+                            {% endif %}
+                        {% endfor %}
+                        </ul>
+                    {% else %}
+                        <p>Aucun signalement pour l'instant</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card border-success">
+                <div class="card-header bg-success text-white">✅ Dernières acceptées</div>
+                <div class="card-body">
+                    {% if recent_signals %}
+                        <ul>
+                        {% for signal in recent_signals %}
+                            {% if signal.statut == 'accepte' %}
+                            <li>{{ signal.titre }} - {{ signal.date_signalement|date:"d/m/Y" }}</li>
+                            {% endif %}
+                        {% endfor %}
+                        </ul>
+                    {% else %}
+                        <p>Aucun signalement pour l'instant</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card border-danger">
+                <div class="card-header bg-danger text-white">❌ Dernières rejetées</div>
+                <div class="card-body">
+                    {% if recent_signals %}
+                        <ul>
+                        {% for signal in recent_signals %}
+                            {% if signal.statut == 'rejete' %}
+                            <li>{{ signal.titre }} - {{ signal.date_signalement|date:"d/m/Y" }}</li>
+                            {% endif %}
+                        {% endfor %}
+                        </ul>
+                    {% else %}
+                        <p>Aucun signalement pour l'instant</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Chart.js -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    // Données dynamiques pour les graphiques
+    const radarData = {
+        labels: ['Assainissement', 'Infrastructure', 'Sécurité routière', 'Éclairage public', 'Voirie'],
+        datasets: [{
+            label: 'Vos signalements',
+            data: [{% for cat in statut_counts %}{{ cat.total }},{% endfor %}],
+            backgroundColor: 'rgba(76, 175, 80, 0.2)',
+            borderColor: '#4CAF50'
+        }]
+    };
+
+    const lineData = {
+        labels: ['{{ last_month }}', '{{ current_month }}'],
+        datasets: [{
+            label: 'Vos signalements',
+            data: [{{ last_month_count }}, {{ current_month_count }}],
+            fill: false,
+            borderColor: '#388e3c'
+        }]
+    };
+
+    const donutData = {
+        labels: ['Acceptées', 'En attente', 'Rejetées'],
+        datasets: [{
+            data: [
+                {{ statut_counts.accepte|default:0 }}, 
+                {{ statut_counts.en_attente|default:0 }}, 
+                {{ statut_counts.rejete|default:0 }}
+            ],
+            backgroundColor: ['#4CAF50', '#FFC107', '#F44336']
+        }]
+    };
+
+    // Initialisation des graphiques
+    new Chart(document.getElementById('radarChart'), { type: 'radar', data: radarData });
+    new Chart(document.getElementById('lineChart'), { type: 'line', data: lineData });
+    new Chart(document.getElementById('donutChart'), { type: 'doughnut', data: donutData });
+</script>
+{% endblock %}

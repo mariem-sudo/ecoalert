@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+{% include 'alerts/messages.html' %}
+
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}EcoAlert - Plateforme de signalement{% endblock %}</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+    <style>
+        :root {
+            --primary-color: #2e7d32;
+            --secondary-color: #388e3c;
+        }
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            background-color: #f8f9fa;
+        }
+        .sidebar {
+            background-color: var(--primary-color);
+            min-height: 100vh;
+            color: white;
+            position: sticky;
+            top: 0;
+        }
+        .sidebar .nav-link {
+            color: white;
+            border-radius: 5px;
+            margin-bottom: 5px;
+            transition: all 0.3s;
+        }
+        .sidebar .nav-link:hover {
+            background-color: var(--secondary-color);
+            transform: translateX(5px);
+        }
+        .sidebar .nav-link i {
+            margin-right: 10px;
+        }
+        .main-content {
+            background-color: white;
+            border-radius: 10px;
+            box-shadow: 0 0 15px rgba(0,0,0,0.1);
+        }
+        .user-badge {
+            background-color: rgba(255,255,255,0.1);
+            border-radius: 20px;
+            padding: 5px 15px;
+        }
+    </style>
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+<div class="d-flex">
+    <!-- Menu latéral -->
+    <div class="sidebar p-3" style="width: 220px;">
+        <div class="d-flex align-items-center mb-4">
+            <h4 class="text-white m-0"><i class="bi bi-globe"></i> EcoAlert</h4>
+        </div>
+        <hr class="border-light">
+        
+        {% if user.is_authenticated %}
+        <div class="d-flex align-items-center mb-4">
+            <div class="user-badge">
+                <i class="bi bi-person-fill"></i>
+                {% if user.agentprofile.municipalite %}
+                    Agent - {{ user.agentprofile.municipalite }}
+                {% else %}
+                    Citoyen
+                {% endif %}
+            </div>
+        </div>
+        {% endif %}
+        
+        <nav class="nav flex-column">
+            {% if user.is_authenticated %}
+                <a class="nav-link" href="{% url 'dashboard' %}"><i class="bi bi-speedometer2"></i> Dashboard</a>
+                <a class="nav-link" href="{% url 'map' %}"><i class="bi bi-map"></i> Carte interactive</a>
+                <a class="nav-link" href="{% url 'alerts_list' %}"><i class="bi bi-list-ul"></i> Mes signalements</a>
+                <a class="nav-link" href="{% url 'new_alert' %}"><i class="bi bi-plus-circle"></i> Nouveau signalement</a>
+                
+                {% if user.is_staff %}
+                <hr class="border-light">
+                <a class="nav-link" href="/admin"><i class="bi bi-gear"></i> Interface Admin</a>
+                {% endif %}
+                
+                <hr class="border-light">
+                <a class="nav-link text-warning" href="{% url 'logout' %}"><i class="bi bi-box-arrow-right"></i> Déconnexion</a>
+            {% else %}
+                <a class="nav-link" href="{% url 'login' %}"><i class="bi bi-box-arrow-in-right"></i> Connexion</a>
+                <a class="nav-link" href="{% url 'citizen_register' %}"><i class="bi bi-person-plus"></i> Inscription Citoyen</a>
+                <a class="nav-link" href="{% url 'agent_register' %}"><i class="bi bi-shield-plus"></i> Inscription Agent</a>
+            {% endif %}
+        </nav>
+    </div>
+
+    <!-- Contenu principal -->
+    <div class="p-4 flex-fill">
+        <div class="container-fluid main-content p-4">
+            {% include 'alerts/messages.html' %}  <!-- Pour les messages flash -->
+            {% block content %}{% endblock %}
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+{% block extra_js %}{% endblock %}
+</body>
+</html>
